@@ -1,0 +1,7 @@
+client_secret.json
+token.json
+output/
+__pycache__/
+agent_log.txt
+*.wav
+*_silent.mp4

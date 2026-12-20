@@ -1,0 +1,11 @@
+{
+  "channel_niche": "Tech / News / Gaming",
+  "language": "Hinglish (Roman Hindi, natural bolne wali)",
+  "videos_per_day": 3,
+  "video_length_sec_target": 40,
+  "privacy": "public",
+  "ai_disclosure": true,
+  "tts_voice": "Kore",
+  "tts_model": "gemini-3.8-flash-tts (fallback: gemini-2.5-flash-preview-tts, quota 429 par)",
+  "script_model": "gemini-3.5-flash"
+}
