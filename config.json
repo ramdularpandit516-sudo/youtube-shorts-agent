@@ -7,5 +7,8 @@
   "ai_disclosure": true,
   "tts_voice": "Kore",
   "tts_model": "gemini-3.8-flash-tts (fallback: gemini-2.5-flash-preview-tts, quota 429 par)",
-  "script_model": "gemini-3.5-flash"
+  "script_model": "gemini-3.5-flash",
+  "goal_subscribers": 1000000,
+  "goal_days": 90,
+  "goal_start": "2026-12-20"
 }

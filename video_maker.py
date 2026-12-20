@@ -15,7 +15,19 @@ THEMES = {
     "tech": ((10, 18, 55), (35, 80, 220), (0, 220, 255)),
     "gaming": ((42, 8, 62), (150, 40, 220), (255, 60, 160)),
     "ai": ((5, 45, 40), (20, 180, 140), (120, 255, 190)),
+    "hacker": ((4, 14, 8), (0, 45, 22), (0, 255, 95)),
 }
+
+TERMINAL_LINES = [
+    "> nmap -sV target.local",
+    "> 22/tcp open  ssh  OpenSSH",
+    "> access granted_",
+    "> bypassing security... OK",
+    "> downloading secret_data...",
+    "> upload speed x2 :: 100%",
+    "> root@shorts:~# ./run_agent",
+    "> decrypting... 256-bit key found",
+]
 
 
 def _font(size, bold=True):
@@ -107,10 +119,32 @@ def make_video(wav_path, spoken_text, title, theme_name, out_path, duration):
             # title
             _draw_centered(d, title, title_font, 230, (255, 255, 255))
             d.rounded_rectangle([140, 560, W - 140, 572], radius=6, fill=accent + (255,))
-            # center emoji-free big glyph shape: play triangle in circle
-            cx, cy, r = W // 2, 880, 170
-            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(0, 0, 0, 110), outline=accent + (255,), width=8)
-            d.polygon([(cx - 55, cy - 85), (cx - 55, cy + 85), (cx + 95, cy)], fill=accent + (255,))
+            # center animation: hacker theme me live terminal, baaki me pulsing play button
+            if theme_name == "hacker":
+                tx0, ty0, tx1, ty1 = 90, 660, W - 90, 1150
+                d.rounded_rectangle([tx0, ty0, tx1, ty1], radius=24, fill=(0, 0, 0, 165), outline=accent + (255,), width=5)
+                d.rounded_rectangle([tx0, ty0, tx1, ty0 + 64], radius=24, fill=accent + (60,))
+                d.text((tx0 + 28, ty0 + 14), "root@shorts:~  --  hacker_mode", font=_font(34, False), fill=accent + (255,))
+                start_line = int(t // 2.2) % len(TERMINAL_LINES)
+                for li in range(4):
+                    line = TERMINAL_LINES[(start_line + li) % len(TERMINAL_LINES)]
+                    shown = line[: max(1, int(12 + (t % 2.2) * 10))] if li == 0 else line
+                    col = accent + (255,) if li == 0 else (170, 255, 200, 220)
+                    d.text((tx0 + 28, ty0 + 100 + li * 92), shown, font=_font(36, False), fill=col)
+                if int(t * 2) % 2 == 0:
+                    d.rectangle([tx0 + 30, ty0 + 452, tx0 + 52, ty0 + 486], fill=accent + (255,))
+            else:
+                cx, cy = W // 2, 880
+                pulse = 1.0 + 0.07 * math.sin(t * 3.2)
+                r = 170 * pulse
+                d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(0, 0, 0, 110), outline=accent + (255,), width=8)
+                d.ellipse([cx - r * 1.25, cy - r * 1.25, cx + r * 1.25, cy + r * 1.25], outline=accent + (70,), width=4)
+                d.polygon([(cx - 55, cy - 85), (cx - 55, cy + 85), (cx + 95, cy)], fill=accent + (255,))
+            # falling particles (animation feel)
+            for k in range(14):
+                px = (k * 173 + int(t * 60 * (1 + k % 3))) % W
+                py = (k * 311 + int(t * 190 * (1 + k % 4))) % H
+                d.ellipse([px, py, px + 7, py + 7], fill=accent + (150,))
             # caption chunk (current highlighted)
             idx = next((j for j, (s, e) in enumerate(bounds) if s <= t < e), len(bounds) - 1)
             prev_t = chunks[idx - 1] if idx > 0 else ""
@@ -120,8 +154,12 @@ def make_video(wav_path, spoken_text, title, theme_name, out_path, duration):
             if prev_t:
                 y = _draw_centered(d, prev_t, _font(44, False), y, (190, 190, 200), line_h=1.2)
             y += 18
-            _draw_centered(d, cur_t, cap_font, y, (255, 230, 0))
-            y += int(cap_font.size * 1.35) + 14
+            # caption pop animation: chunk ke start pe bada, phir normal
+            s0, e0 = bounds[idx]
+            prog = min(1.0, (t - s0) / max(0.01, e0 - s0))
+            pop_size = int(64 + 14 * math.exp(-prog * 6))
+            _draw_centered(d, cur_t, _font(pop_size), y, (255, 230, 0))
+            y += int(pop_size * 1.35) + 14
             if next_t:
                 _draw_centered(d, next_t, _font(44, False), y, (165, 165, 180), line_h=1.2)
             # progress bar

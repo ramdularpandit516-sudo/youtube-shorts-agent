@@ -1,5 +1,6 @@
 """YouTube OAuth + upload + analytics. Credentials: client_secret.json (tum Google Cloud se banaoge) -> token.json auto banta hai. Dono files gitignored hain."""
 import os
+from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCOPES = [
@@ -64,6 +65,28 @@ def upload_short(creds, video_path, title, description, hashtags, category_id="2
     return f"https://youtu.be/{resp['id']}"
 
 
+def get_trending_titles(creds, days=7, per_query=4):
+    """YouTube pe pichhle kuch din me sabse zyada views wale tech/gaming videos ke titles — inspiration ke liye."""
+    from datetime import date, timedelta
+    from googleapiclient.discovery import build
+
+    yt = build("youtube", "v3", credentials=creds)
+    after = (date.today() - timedelta(days=days)).isoformat() + "T00:00:00Z"
+    out = []
+    for q, theme, cat in [("tech tips smartphone tricks", "tech", "28"), ("gaming tips BGMI tricks", "gaming", "20")]:
+        res = yt.search().list(
+            part="snippet", q=q, type="video", videoDuration="short",
+            order="viewCount", publishedAfter=after, maxResults=per_query, relevanceLanguage="hi",
+        ).execute()
+        for it in res.get("items", []):
+            out.append((theme, it["snippet"]["title"], cat))
+    return out
+
+
+GOAL_SUBS, GOAL_DAYS = 1_000_000, 90
+GOAL_START = date(2026, 12, 20)
+
+
 def analysing_report(creds):
     """Channel ke pichhle 28 din ke Shorts numbers + diagnosis report."""
     from datetime import date, timedelta
@@ -111,4 +134,29 @@ def analysing_report(creds):
         "",
         "Note: Shorts me CTR thumbnail wala metric nahi hota; views zyada tar 3 cheezon par hote hain — pehle 2 sec ki hook, avg retention %, aur shares/comments. Ye teeno upar wali tips me covered hain.",
     ]
+
+    # --- 1 Million Subscribers in 90 Days — Goal Tracker ---
+    elapsed = max(0, (date.today() - GOAL_START).days)
+    left = max(1, GOAL_DAYS - elapsed)
+    remaining = max(0, GOAL_SUBS - m["total_subs"])
+    need_per_day = remaining / left
+    gained_28d = float(m["subs_gained"] or 0)
+    pace = gained_28d / 28
+    views_28d = float(m["views"] or 0)
+    conv = (gained_28d / views_28d) if views_28d else 0  # subs per view
+    views_needed_total = (remaining / conv) if conv > 0 else 0
+    goal_lines = [
+        "",
+        "## 🎯 Goal Tracker — 1 Million Subscribers in 90 Days",
+        f"- Goal start: {GOAL_START} | End date: {GOAL_START + timedelta(days=GOAL_DAYS)}",
+        f"- Abhi subs: {m['total_subs']:,} | Bache hue: {remaining:,} | Din bache: {left}",
+        f"- Zarurat: **{need_per_day:,.0f} subs/roz** aane chahiye",
+        f"- Abhi ki pace: {pace:.2f} subs/roz (pichhle 28 din me +{gained_28d:,.0f})",
+        f"- Views->Sub conversion abhi: {conv*100:.3f}% (har 1,000 views pe ~{conv*1000:.1f} subs)",
+        f"- Isi conversion pe goal ke liye views chahiye: ~{views_needed_total:,.0f} total ({views_needed_total/left:,.0f}/roz)",
+        f"- Isi pace pe 90 din me total subs honge: ~{m['total_subs'] + pace*GOAL_DAYS:,.0f}",
+        "",
+        "Sacchai: 1M/90 din ke liye ek bada viral breakout chahiye hoga — roz 3 consistent Shorts + trending topic + first-3-sec hook + retention hi us raaste ke 4 tools hain. Goal tracker roz update hoga: kitna gaya, kitna bacha, kitna lana hai.",
+    ]
+    lines += goal_lines
     return "\n".join(lines), m

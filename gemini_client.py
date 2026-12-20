@@ -72,7 +72,8 @@ TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.
 def text_to_speech(text, wav_path, voice="Kore"):
     """Gemini TTS se WAV banata hai. Returns duration sec.
     Note: 2.5 wale model ka free quota (10/day) khatam hone par 3.8-flash-tts (WAV output) use hota hai."""
-    prompt = f"Ek energetic Hinglish YouTube narrator ki awaaz me, saaf aur tez leje me bolo:\n{text}"
+    # IMPORTANT: style instruction text me mat likho — TTS use bol dega (3 sec waste). Sirf script bhejo.
+    prompt = text
     last_err = None
     for model in TTS_MODELS:
         try:

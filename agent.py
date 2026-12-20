@@ -29,6 +29,8 @@ TOPICS = [
     ("ai", "ChatGPT ke wo 5 prompts jo har student ko pata hone chahiye", "ai"),
     ("ai", "Ek AI tool jo photo se video bana deta hai — bina camera ke", "ai"),
     ("tech", "Internet speed double karne wali router setting jo ISP chupata hai", "tech"),
+    ("hacker", "Ethical hacker style me apne WiFi ki security kaise check karein — doston ke network par bina permission try mat karna, sirf apne network par", "hacker"),
+    ("hacker", "Hacker style me strong password banane ka secret formula jo crack hona mushkil hai", "hacker"),
 ]
 
 
@@ -56,6 +58,17 @@ def main():
         print("YouTube login ready hai.")
     elif not args.dry_run:
         print("NOTE: client_secret.json nahi mila — videos upload ke liye ready folder me save honge. SETUP_YOUTUBE_HINGLISH.md dekho.")
+
+    # Trending search: YouTube pe abhi jo top chal raha hai, usi style ke topics pehle rakho
+    if creds:
+        try:
+            trending = youtube_client.get_trending_titles(creds)
+            if trending:
+                print(f"Trending mila ({len(trending)} titles): {trending[0][1][:60]}...")
+                picked = trending[: min(2, args.count)]
+                topics = picked + [t for t in topics if t not in picked][: args.count - len(picked)]
+        except Exception as e:
+            print(f"Trending search fail, evergreen topics chalenge: {str(e)[:120]}")
 
     results = []
     for i, (theme, topic, category) in enumerate(topics, 1):
@@ -93,6 +106,8 @@ def main():
         try:
             report, _ = youtube_client.analysing_report(creds)
             with open(os.path.join(out_dir, "ANALYSIS.md"), "w", encoding="utf-8") as f:
+                f.write(report)
+            with open(os.path.join(HERE, "GOAL_1M_90DAYS.md"), "w", encoding="utf-8") as f:
                 f.write(report)
             print("\nViews analysis report saved: ANALYSIS.md")
         except Exception as e:
