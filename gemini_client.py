@@ -95,7 +95,7 @@ Sirf ek valid JSON object do, koi markdown nahi:
   "hashtags": ["#techhindi", "#gaming", "#shorts"],
   "category_id": "28",
   "button_text": "ALLOW\\nALWAYS?",
-  "scenes": [ ... exactly 7 scenes, har scene: {{"heading": "max 6 shabda", "spoken_text": "Hinglish 65-85 shabda", "visual": "story|tasks|recap", "label": "story me bada laal chip shabda", "badge": "jaise SAWAAL 1/3 (optional)", "tasks": [["2-akshar icon","LABEL","M"]] (sirf tasks scene me 3), "cards": [["2-akshar icon","short label"]] (sirf aakhiri recap me exactly 5)} ... ]
+  "scenes": [ "... exactly 7 scene objects. Har scene me ye fields do: heading (max 6 shabda), spoken_text (Hinglish 65-85 shabda), visual (story ya tasks ya recap), label (story me laal chip pe dikhne wala bada shabda), badge (jaise SAWAAL 1/3, optional), tasks (sirf tasks scene me 3 items, har item 2-akshar icon + LABEL + badge akshar), cards (sirf aakhiri recap scene me exactly 5 items, har item 2-akshar icon + chhota label)" ]
 }}
 Flow (yehi order): 1 story cold-open kahani hook + game ghoshna | 2 tasks ek din ka scenario 3 kaam | 3 story X-ray/asli matlab + badge SAWAAL 1/3 | 4 story case 1 ghatna + label | 5 story case 2 ulta paksh/seekh + badge SAWAAL 2/3 | 6 story paisa/privacy/context + badge SAWAAL 3/3 | 7 recap 5 cards + score 0/1/2/3 ka matlab + comment CTA + verdict.
 Rules: Hinglish Roman. Jhoothi khabar mat banao, safe bhasha ('ek case me aisa hua'). Har scene me pattern-break, viewer end tak ruke — isliye sawal pehle, jawab baad me."""
