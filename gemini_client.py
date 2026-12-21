@@ -40,7 +40,7 @@ def _call(model, payload):
     raise RuntimeError(f"Gemini {model} network retry ke baad fail: {last_err}")
 
 
-SCRIPT_MODELS = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-flash-lite-latest"]
+SCRIPT_MODELS = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3-flash-preview"]
 
 
 def _call_script(payload):
@@ -51,7 +51,7 @@ def _call_script(payload):
             return _call(model, payload)
         except Exception as e:
             last = e
-            if "HTTP 429" in str(e) or "network retry" in str(e):
+            if any(x in str(e) for x in ("HTTP 429", "HTTP 503", "HTTP 500", "network retry")):
                 print(f"  {model} busy/quota, agla model try: {str(e)[:100]}")
                 continue
             raise
@@ -85,23 +85,23 @@ Rules: jhoothi breaking news mat banao. Evergreen useful tip/fact do. Hinglish R
 
 def generate_long_script(topic, category):
     """3-4 minute ke long animated video ki script: scenes me banti hui, taaki viewer bore na ho."""
-    prompt = f"""Tum ek viral YouTube long-video writer ho. Niche: Tech / News / Gaming. Topic: {topic}
+    prompt = f"""Tum Sunil Solves jaisi viral Hindi tech explainer ki script likhte ho — kahani + SAWAAL game format. Niche: Tech / News / Gaming. Topic: {topic}
 Category: {category}
 
 Sirf ek valid JSON object do, koi markdown nahi:
 {{
-  "title": "max 90 chars scroll-stopping title",
-  "description": "3-4 line description, koi fake claim nahi",
-  "hashtags": ["#tech", "#gaming", "#shorts"],
+  "title": "max 80 chars, pehle 2-3 shabda bada hook",
+  "description": "3 line, fake claim nahi, score comment ko bolo",
+  "hashtags": ["#techhindi", "#gaming", "#shorts"],
   "category_id": "28",
-  "scenes": [
-    {{"heading": "Scene ka bada heading (max 8 shabda)", "bullets": ["3 chhote points, har ek max 10 shabda"], "spoken_text": "is scene ki boli jane wali script Hinglish me 70-90 shabda, pehle scene ki pehli line zabardast hook hogi"}}
-  ]
+  "button_text": "ALLOW\\nALWAYS?",
+  "scenes": [ ... exactly 7 scenes, har scene: {{"heading": "max 6 shabda", "spoken_text": "Hinglish 65-85 shabda", "visual": "story|tasks|recap", "label": "story me bada laal chip shabda", "badge": "jaise SAWAAL 1/3 (optional)", "tasks": [["2-akshar icon","LABEL","M"]] (sirf tasks scene me 3), "cards": [["2-akshar icon","short label"]] (sirf aakhiri recap me exactly 5)} ... ]
 }}
-Rules: exactly 6 scenes do. Har scene me naya point/pattern-break ho taaki viewer bore na ho. Hinglish Roman me likho. Jhoothi news/fake claims mat banao, evergreen useful content do. End wale scene me ek easy sawal poochho comment ke liye."""
+Flow (yehi order): 1 story cold-open kahani hook + game ghoshna | 2 tasks ek din ka scenario 3 kaam | 3 story X-ray/asli matlab + badge SAWAAL 1/3 | 4 story case 1 ghatna + label | 5 story case 2 ulta paksh/seekh + badge SAWAAL 2/3 | 6 story paisa/privacy/context + badge SAWAAL 3/3 | 7 recap 5 cards + score 0/1/2/3 ka matlab + comment CTA + verdict.
+Rules: Hinglish Roman. Jhoothi khabar mat banao, safe bhasha ('ek case me aisa hua'). Har scene me pattern-break, viewer end tak ruke — isliye sawal pehle, jawab baad me."""
     data = _call_script(
         {"contents": [{"parts": [{"text": prompt}]}],
-         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.9, "maxOutputTokens": 4096}},
+         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.9, "maxOutputTokens": 6500}},
     )
     text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
     text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()

@@ -15,6 +15,7 @@ sys.path.insert(0, HERE)
 import gemini_client
 import long_maker
 import motion_maker
+import story_maker
 import video_maker
 import youtube_client
 
@@ -85,10 +86,10 @@ def run_daily(cfg, creds, topics, out_dir):
             for w in b.replace("?", "").split():
                 if len(w) > 5 and w.lower() not in [x.lower() for x in kws]:
                     kws.append(w)
-    motion_maker.make_motion_video(full_wav, ls["scenes"], scene_durs, ls["title"], long_mp4, total_dur, keywords=kws[:8])
-    print(f"  Long motion video ready ({total_dur:.0f} sec): {long_mp4}")
+    story_maker.make_story_video(full_wav, ls["scenes"], scene_durs, ls["title"], long_mp4, total_dur)
+    print(f"  Long story-motion video ready ({total_dur:.0f} sec): {long_mp4}")
     thumb_path = os.path.join(out_dir, "long_thumbnail.jpg")
-    motion_maker.make_thumbnail(ls["title"], thumb_path)
+    story_maker.make_thumbnail_v3(ls["title"], ls.get("button_text", "ALLOW\nALWAYS?"), thumb_path)
     print(f"  Thumbnail ready: {thumb_path}")
     meta = {"kind": "long", "title": ls["title"], "description": ls.get("description", ""),
             "hashtags": ls.get("hashtags", ["#tech"]), "category_id": ls.get("category_id", "28"),

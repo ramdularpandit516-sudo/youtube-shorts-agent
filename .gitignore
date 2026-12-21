@@ -5,3 +5,5 @@ __pycache__/
 agent_log.txt
 *.wav
 *_silent.mp4
+ref_analysis/
+*_music.wav
