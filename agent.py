@@ -13,6 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import gemini_client
+import long_maker
+import motion_maker
 import video_maker
 import youtube_client
 
@@ -34,9 +36,129 @@ TOPICS = [
 ]
 
 
+def _concat_wavs(paths, out_path):
+    import wave as wavlib
+    frames, params = [], None
+    for p in paths:
+        with wavlib.open(p, "rb") as wf:
+            params = wf.getparams()
+            frames.append(wf.readframes(wf.getnframes()))
+    with wavlib.open(out_path, "wb") as wf:
+        wf.setparams(params)
+        for fr in frames:
+            wf.writeframes(fr)
+
+
+def _fmt_ts(sec):
+    m, s = divmod(int(sec), 60)
+    return f"{m}:{s:02d}"
+
+
+def run_daily(cfg, creds, topics, out_dir):
+    """Naya plan: roz 1 LONG animated video + 1 Short."""
+    voice = cfg.get("tts_voice", "Kore")
+    long_theme, long_topic, long_cat = topics[0]
+    short_theme, short_topic, short_cat = topics[1] if len(topics) > 1 else ("hacker", topics[0][1], topics[0][2])
+    results = []
+
+    # ---------- LONG VIDEO ----------
+    print(f"\n[LONG] Topic: {long_topic}")
+    ls = gemini_client.generate_long_script(long_topic, long_cat)
+    print(f"  Title: {ls['title']} | Scenes: {len(ls.get('scenes', []))}")
+    scene_wavs, scene_durs = [], []
+    for si, scene in enumerate(ls["scenes"], 1):
+        wav = os.path.join(out_dir, f"long_scene{si}.wav")
+        dur = gemini_client.text_to_speech(scene["spoken_text"], wav, voice)
+        scene_wavs.append(wav); scene_durs.append(dur)
+        print(f"  Scene {si} voice: {dur:.1f} sec — {scene['heading']}")
+    full_wav = os.path.join(out_dir, "long_full.wav")
+    _concat_wavs(scene_wavs, full_wav)
+    total_dur = sum(scene_durs)
+    chapters, acc = [], 0.0
+    for si, (scene, dur) in enumerate(zip(ls["scenes"], scene_durs), 1):
+        chapters.append(f"{_fmt_ts(acc)} Chapter {si}: {scene['heading']}")
+        acc += dur
+    long_mp4 = os.path.join(out_dir, "long_video.mp4")
+    kws = []
+    for sc in ls["scenes"]:
+        for b in sc.get("bullets", []):
+            for w in b.replace("?", "").split():
+                if len(w) > 5 and w.lower() not in [x.lower() for x in kws]:
+                    kws.append(w)
+    motion_maker.make_motion_video(full_wav, ls["scenes"], scene_durs, ls["title"], long_mp4, total_dur, keywords=kws[:8])
+    print(f"  Long motion video ready ({total_dur:.0f} sec): {long_mp4}")
+    thumb_path = os.path.join(out_dir, "long_thumbnail.jpg")
+    motion_maker.make_thumbnail(ls["title"], thumb_path)
+    print(f"  Thumbnail ready: {thumb_path}")
+    meta = {"kind": "long", "title": ls["title"], "description": ls.get("description", ""),
+            "hashtags": ls.get("hashtags", ["#tech"]), "category_id": ls.get("category_id", "28"),
+            "theme": long_theme, "duration_sec": round(total_dur, 1), "video_file": long_mp4,
+            "chapters": chapters}
+    if creds:
+        desc = meta["description"] + "\n\n" + "\n".join(chapters)
+        meta["youtube_url"] = youtube_client.upload_short(creds, long_mp4, meta["title"], desc,
+                                                          meta["hashtags"], meta["category_id"])
+        print(f"  UPLOADED LONG: {meta['youtube_url']}")
+        try:
+            from googleapiclient.discovery import build as _b
+            from googleapiclient.http import MediaFileUpload as _MFU
+            _b("youtube", "v3", credentials=creds).thumbnails().set(
+                videoId=meta["youtube_url"].split("/")[-1],
+                media_body=_MFU(thumb_path, mimetype="image/jpeg")).execute()
+            print("  THUMBNAIL SET OK")
+        except Exception as e:
+            print(f"  Thumbnail set fail (video upload ho gaya hai): {str(e)[:150]}")
+    else:
+        meta["youtube_url"] = None
+    with open(os.path.join(out_dir, "long_meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+    results.append(meta)
+
+    # ---------- SHORT ----------
+    print(f"\n[SHORT] Topic: {short_topic} (theme: {short_theme})")
+    script = gemini_client.generate_script(short_topic, short_cat)
+    print(f"  Title: {script['title']}")
+    wav = os.path.join(out_dir, "short.wav")
+    duration = gemini_client.text_to_speech(script["spoken_text"], wav, voice)
+    print(f"  Voice ready: {duration:.1f} sec")
+    mp4 = os.path.join(out_dir, "short.mp4")
+    video_maker.make_video(wav, script["spoken_text"], script["title"], short_theme, mp4, duration)
+    print(f"  Short ready: {mp4}")
+    meta = {"kind": "short", "title": script["title"], "spoken_text": script["spoken_text"],
+            "description": script.get("description", ""), "hashtags": script.get("hashtags", ["#shorts"]),
+            "category_id": script.get("category_id", "28"), "theme": short_theme,
+            "duration_sec": round(duration, 1), "video_file": mp4}
+    if creds:
+        meta["youtube_url"] = youtube_client.upload_short(creds, mp4, meta["title"], meta["description"],
+                                                          meta["hashtags"], meta["category_id"])
+        print(f"  UPLOADED SHORT: {meta['youtube_url']}")
+    else:
+        meta["youtube_url"] = None
+    with open(os.path.join(out_dir, "short_meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+    results.append(meta)
+
+    if creds:
+        try:
+            report, _ = youtube_client.analysing_report(creds)
+            with open(os.path.join(out_dir, "ANALYSIS.md"), "w", encoding="utf-8") as f:
+                f.write(report)
+            with open(os.path.join(HERE, "GOAL_1M_90DAYS.md"), "w", encoding="utf-8") as f:
+                f.write(report)
+            print("\nViews analysis + 1M goal tracker updated.")
+        except Exception as e:
+            print(f"Analysis me problem: {e}")
+
+    print(f"\nHo gaya. Aaj ka plan ready: {out_dir}")
+    for r in results:
+        print(f"- [{r['kind']}] {r['title']} -> {r['youtube_url'] or 'local ready'}")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--count", type=int, default=3)
+    ap.add_argument("--count", type=int, default=3, help="sirf --mode shorts me kitne shorts")
+    ap.add_argument("--mode", choices=["daily", "shorts"], default="daily",
+                    help="daily = roz 1 long animated video + 1 short (default, naya plan); shorts = purana sirf shorts mode")
     ap.add_argument("--dry-run", action="store_true", help="Upload nahi karega, sirf video+metadata banayega")
     args = ap.parse_args()
 
@@ -69,6 +191,10 @@ def main():
                 topics = picked + [t for t in topics if t not in picked][: args.count - len(picked)]
         except Exception as e:
             print(f"Trending search fail, evergreen topics chalenge: {str(e)[:120]}")
+
+    if args.mode == "daily":
+        run_daily(cfg, creds, topics, out_dir)
+        return
 
     results = []
     for i, (theme, topic, category) in enumerate(topics, 1):

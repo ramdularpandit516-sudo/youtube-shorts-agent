@@ -24,7 +24,7 @@ def _call(model, payload):
     last_err = None
     for attempt in range(4):
         try:
-            resp = requests.post(url, json=payload, headers=_headers(), timeout=120)
+            resp = requests.post(url, json=payload, headers=_headers(), timeout=300)
             if resp.status_code == 200:
                 return resp.json()
             if resp.status_code in (429, 500, 503) and attempt < 3:
@@ -38,6 +38,24 @@ def _call(model, payload):
             last_err = e
             time.sleep(3 * (attempt + 1))
     raise RuntimeError(f"Gemini {model} network retry ke baad fail: {last_err}")
+
+
+SCRIPT_MODELS = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-flash-lite-latest"]
+
+
+def _call_script(payload):
+    """Ek model ka free quota khatam ho jaye to agla model try karta hai (429 fallback)."""
+    last = None
+    for model in SCRIPT_MODELS:
+        try:
+            return _call(model, payload)
+        except Exception as e:
+            last = e
+            if "HTTP 429" in str(e) or "network retry" in str(e):
+                print(f"  {model} busy/quota, agla model try: {str(e)[:100]}")
+                continue
+            raise
+    raise RuntimeError(f"Sare script models fail: {last}")
 
 
 def generate_script(topic, category):
@@ -56,10 +74,34 @@ Sirf ek valid JSON object do, koi markdown nahi:
   "category_id": "28"
 }}
 Rules: jhoothi breaking news mat banao. Evergreen useful tip/fact do. Hinglish Roman me likho, Devanagari nahi."""
-    data = _call(
-        "gemini-3.5-flash",
+    data = _call_script(
         {"contents": [{"parts": [{"text": prompt}]}],
          "generationConfig": {"responseMimeType": "application/json", "temperature": 0.9}},
+    )
+    text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+    text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+    return json.loads(text)
+
+
+def generate_long_script(topic, category):
+    """3-4 minute ke long animated video ki script: scenes me banti hui, taaki viewer bore na ho."""
+    prompt = f"""Tum ek viral YouTube long-video writer ho. Niche: Tech / News / Gaming. Topic: {topic}
+Category: {category}
+
+Sirf ek valid JSON object do, koi markdown nahi:
+{{
+  "title": "max 90 chars scroll-stopping title",
+  "description": "3-4 line description, koi fake claim nahi",
+  "hashtags": ["#tech", "#gaming", "#shorts"],
+  "category_id": "28",
+  "scenes": [
+    {{"heading": "Scene ka bada heading (max 8 shabda)", "bullets": ["3 chhote points, har ek max 10 shabda"], "spoken_text": "is scene ki boli jane wali script Hinglish me 70-90 shabda, pehle scene ki pehli line zabardast hook hogi"}}
+  ]
+}}
+Rules: exactly 6 scenes do. Har scene me naya point/pattern-break ho taaki viewer bore na ho. Hinglish Roman me likho. Jhoothi news/fake claims mat banao, evergreen useful content do. End wale scene me ek easy sawal poochho comment ke liye."""
+    data = _call_script(
+        {"contents": [{"parts": [{"text": prompt}]}],
+         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.9, "maxOutputTokens": 4096}},
     )
     text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
     text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
