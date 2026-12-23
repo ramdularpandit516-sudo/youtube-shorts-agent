@@ -1,0 +1,18 @@
+VIDEOS PUBLIC STATS + ANALYTICS (Dec19-22)
+================================================================================
+S1 headshot DEC20 bug              views=  173 likes=2 comments=0 | analytics: abhi data nahi (lag)
+S2 gaming phone DEC20 bug          views=   57 likes=1 comments=0 | analytics: abhi data nahi (lag)
+S3 router DEC20 bug                views=  129 likes=2 comments=0 | analytics: abhi data nahi (lag)
+L1 keyboard static DEC21           views=    2 likes=0 comments=0 | analytics: abhi data nahi (lag)
+S4 keyboard fix DEC21              views=  378 likes=6 comments=0 | analytics: abhi data nahi (lag)
+L2 photo3D motion DEC21            views=    1 likes=1 comments=0 | analytics: abhi data nahi (lag)
+L3 AI agent STORY DEC21            views=    2 likes=1 comments=0 | analytics: abhi data nahi (lag)
+L4 keyboard STORY DEC22            views=    1 likes=1 comments=0 | analytics: abhi data nahi (lag)
+S5 keyboard features DEC22         views=    1 likes=0 comments=0 | analytics: abhi data nahi (lag)
+
+TRAFFIC SOURCE (Dec15-22, views kahan se aaye):
+  fail: <HttpError 400 when requesting https://youtubeanalytics.googleapis.com/v2/reports?ids=channel%3D%3DMINE&startDate=2026-12-15&endDate=2026-12-22&dimens
+
+CHANNEL 28d:
+  [[3690, 407, 21, 17, 6]]
+TOTAL subs=86 total_views=51356 hidden_subs=False

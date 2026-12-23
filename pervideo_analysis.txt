@@ -1,0 +1,43 @@
+PER-VIDEO ANALYSIS (uploaded Dec20-21, data Dec22 tak)
+==============================================================================
+
+short Dec20 - headshot trick (intro bug wala)
+  https://youtu.be/r3yFohUiQNQ
+  Views(total)=173 | Likes=2 | Comments=0
+  Analytics(Dec20-21): watch_min=0 avg_view_dur=0s retention=0% shares=0 subs_gained=0
+  Like rate=1.16%  Comment rate=0.00%
+
+short Dec20 - gaming phone mistakes (intro bug)
+  https://youtu.be/JH7R8OAOupk
+  Views(total)=57 | Likes=1 | Comments=0
+  Analytics(Dec20-21): watch_min=0 avg_view_dur=0s retention=0% shares=0 subs_gained=0
+  Like rate=1.75%  Comment rate=0.00%
+
+short Dec20 - router speed (intro bug)
+  https://youtu.be/sFSpxPjIQt4
+  Views(total)=128 | Likes=2 | Comments=0
+  Analytics(Dec20-21): watch_min=0 avg_view_dur=0s retention=0% shares=0 subs_gained=0
+  Like rate=1.56%  Comment rate=0.00%
+
+LONG Dec21 - keyboard tricks (purana static maker)
+  https://youtu.be/7uFBPZF8hvQ
+  Views(total)=2 | Likes=0 | Comments=0
+  Analytics(Dec20-21): watch_min=0 avg_view_dur=0s retention=0% shares=0 subs_gained=0
+
+short Dec21 - keyboard secret menu (fix wala)
+  https://youtu.be/bW9LYisHNi8
+  Views(total)=320 | Likes=4 | Comments=0
+  Analytics(Dec20-21): watch_min=0 avg_view_dur=0s retention=0% shares=0 subs_gained=0
+  Like rate=1.25%  Comment rate=0.00%
+
+LONG Dec21 - photo 3D video (motion maker)
+  https://youtu.be/flBJrgL2uBo
+  Views(total)=1 | Likes=1 | Comments=0
+  Analytics(Dec20-21): watch_min=0 avg_view_dur=0s retention=0% shares=0 subs_gained=0
+  Like rate=100.00%  Comment rate=0.00%
+
+LONG Dec21 - AI agent chabi (STORY style)
+  https://youtu.be/PEbXKxU5_3U
+  Views(total)=2 | Likes=1 | Comments=0
+  Analytics(Dec20-21): watch_min=0 avg_view_dur=0s retention=0% shares=0 subs_gained=0
+  Like rate=50.00%  Comment rate=0.00%

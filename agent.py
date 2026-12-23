@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import gemini_client
+import cinematic_maker
 import long_maker
 import motion_maker
 import story_maker
@@ -86,8 +87,8 @@ def run_daily(cfg, creds, topics, out_dir):
             for w in b.replace("?", "").split():
                 if len(w) > 5 and w.lower() not in [x.lower() for x in kws]:
                     kws.append(w)
-    story_maker.make_story_video(full_wav, ls["scenes"], scene_durs, ls["title"], long_mp4, total_dur)
-    print(f"  Long story-motion video ready ({total_dur:.0f} sec): {long_mp4}")
+    cinematic_maker.make_cinematic_video(full_wav, ls["scenes"], scene_durs, ls["title"], long_mp4, total_dur)
+    print(f"  Long cinematic story-motion video ready ({total_dur:.0f} sec): {long_mp4}")
     thumb_path = os.path.join(out_dir, "long_thumbnail.jpg")
     story_maker.make_thumbnail_v3(ls["title"], ls.get("button_text", "ALLOW\nALWAYS?"), thumb_path)
     print(f"  Thumbnail ready: {thumb_path}")
