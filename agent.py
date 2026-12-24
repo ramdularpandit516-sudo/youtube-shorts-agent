@@ -16,6 +16,7 @@ import gemini_client
 import cinematic_maker
 import long_maker
 import motion_maker
+import pop_maker
 import story_maker
 import video_maker
 import youtube_client
@@ -87,10 +88,21 @@ def run_daily(cfg, creds, topics, out_dir):
             for w in b.replace("?", "").split():
                 if len(w) > 5 and w.lower() not in [x.lower() for x in kws]:
                     kws.append(w)
-    cinematic_maker.make_cinematic_video(full_wav, ls["scenes"], scene_durs, ls["title"], long_mp4, total_dur)
-    print(f"  Long cinematic story-motion video ready ({total_dur:.0f} sec): {long_mp4}")
+    # Roz alag style (repeat kabhi nahi): din ke hisaab se engine rotate hota hai
+    _style = date.today().timetuple().tm_yday % 3  # 0 cinematic, 1 pop-comic, 2 story
     thumb_path = os.path.join(out_dir, "long_thumbnail.jpg")
-    story_maker.make_thumbnail_v3(ls["title"], ls.get("button_text", "ALLOW\nALWAYS?"), thumb_path)
+    if _style == 1:
+        pop_maker.make_pop_video(full_wav, ls["scenes"], scene_durs, ls["title"], long_mp4, total_dur)
+        pop_maker.make_thumbnail_pop(ls["title"], thumb_path)
+        print(f"  Long POP-COMIC video ready ({total_dur:.0f} sec): {long_mp4}")
+    elif _style == 2:
+        story_maker.make_story_video(full_wav, ls["scenes"], scene_durs, ls["title"], long_mp4, total_dur)
+        story_maker.make_thumbnail_v3(ls["title"], ls.get("button_text", "ALLOW\nALWAYS?"), thumb_path)
+        print(f"  Long STORY video ready ({total_dur:.0f} sec): {long_mp4}")
+    else:
+        cinematic_maker.make_cinematic_video(full_wav, ls["scenes"], scene_durs, ls["title"], long_mp4, total_dur)
+        story_maker.make_thumbnail_v3(ls["title"], ls.get("button_text", "ALLOW\nALWAYS?"), thumb_path)
+        print(f"  Long CINEMATIC video ready ({total_dur:.0f} sec): {long_mp4}")
     print(f"  Thumbnail ready: {thumb_path}")
     meta = {"kind": "long", "title": ls["title"], "description": ls.get("description", ""),
             "hashtags": ls.get("hashtags", ["#tech"]), "category_id": ls.get("category_id", "28"),
