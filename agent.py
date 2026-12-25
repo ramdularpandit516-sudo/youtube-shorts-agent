@@ -199,16 +199,41 @@ def main():
     elif not args.dry_run:
         print("NOTE: client_secret.json nahi mila — videos upload ke liye ready folder me save honge. SETUP_YOUTUBE_HINGLISH.md dekho.")
 
+    # Pichhle topics yaad rakho — wahi topic baar-baar repeat nahi hoga (keyboard 4 din chala tha!)
+    _hist_path = os.path.join(HERE, "topic_history.json")
+    _hist = []
+    if os.path.exists(_hist_path):
+        try:
+            with open(_hist_path, encoding="utf-8") as f:
+                _hist = json.load(f)
+        except Exception:
+            _hist = []
+    _recent_words = set()
+    for _t in _hist[-6:]:
+        _recent_words.update(w.lower() for w in _t.split() if len(w) > 4)
+
     # Trending search: YouTube pe abhi jo top chal raha hai, usi style ke topics pehle rakho
     if creds:
         try:
             trending = youtube_client.get_trending_titles(creds)
+            fresh = [t for t in trending if len(set(w.lower() for w in t[1].split() if len(w) > 4) & _recent_words) < 3]
+            if fresh:
+                print(f"Trending mila ({len(fresh)} naye titles, purane repeat filter ke baad): {fresh[0][1][:60]}...")
+                trending = fresh
             if trending:
                 print(f"Trending mila ({len(trending)} titles): {trending[0][1][:60]}...")
                 picked = trending[: min(2, args.count)]
                 topics = picked + [t for t in topics if t not in picked][: args.count - len(picked)]
         except Exception as e:
             print(f"Trending search fail, evergreen topics chalenge: {str(e)[:120]}")
+
+    # Aaj ke topics history me daal do (kal inhe repeat nahi karenge)
+    try:
+        _hist += [t[1] for t in topics[:3]]
+        with open(_hist_path, "w", encoding="utf-8") as f:
+            json.dump(_hist[-12:], f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
 
     if args.mode == "daily":
         run_daily(cfg, creds, topics, out_dir)
