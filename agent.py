@@ -169,6 +169,10 @@ def run_daily(cfg, creds, topics, out_dir):
 
 
 def main():
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=3, help="sirf --mode shorts me kitne shorts")
     ap.add_argument("--mode", choices=["daily", "shorts"], default="daily",

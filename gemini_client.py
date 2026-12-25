@@ -68,7 +68,7 @@ Sirf ek valid JSON object do, koi markdown nahi:
 {{
   "title": "max 90 chars, curiosity wala scroll-stopping title, # ke bina",
   "hook": "pehle 3 second me bola jane wala one-liner jo roke",
-  "spoken_text": "poori script Hinglish me, 75-95 shabdon ki, natural bolne wali, pehla sentence hook hoga, beech me 2-3 crisp points, end me ek sawal ya follow CTA",
+  "spoken_text": "poori script Hinglish me, 75-95 shabdon ki, natural bolne wali, pehla sentence hook hoga, beech me 2-3 crisp points, end me ek easy sawal + ek line subscribe CTA (roz ek kaam ki setting/trick ke liye subscribe karo)",
   "description": "2-3 line description + hashtags",
   "hashtags": ["#shorts", "#tech", "#gaming"],
   "category_id": "28"

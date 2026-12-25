@@ -54,7 +54,7 @@ def upload_short(creds, video_path, title, description, hashtags, category_id="2
             "containsSyntheticMedia": True,
         },
     }
-    media = MediaFileUpload(video_path, chunksize=-1, resumable=True, mimetype="video/mp4")
+    media = MediaFileUpload(video_path, chunksize=8 * 1024 * 1024, resumable=True, mimetype="video/mp4")
     req = yt.videos().insert(part="snippet,status", body=body, media_body=media)
     try:
         resp = req.execute()
