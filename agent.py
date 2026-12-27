@@ -57,7 +57,7 @@ def _fmt_ts(sec):
     return f"{m}:{s:02d}"
 
 
-def run_daily(cfg, creds, topics, out_dir):
+def run_daily(cfg, creds, topics, out_dir, style_override=None):
     """Naya plan: roz 1 LONG animated video + 1 Short."""
     voice = cfg.get("tts_voice", "Kore")
     long_theme, long_topic, long_cat = topics[0]
@@ -89,7 +89,7 @@ def run_daily(cfg, creds, topics, out_dir):
                 if len(w) > 5 and w.lower() not in [x.lower() for x in kws]:
                     kws.append(w)
     # Roz alag style (repeat kabhi nahi): din ke hisaab se engine rotate hota hai
-    _style = date.today().timetuple().tm_yday % 3  # 0 cinematic, 1 pop-comic, 2 story
+    _style = style_override if style_override is not None else date.today().timetuple().tm_yday % 3  # 0 cinematic, 1 pop-comic, 2 story
     thumb_path = os.path.join(out_dir, "long_thumbnail.jpg")
     if _style == 1:
         pop_maker.make_pop_video(full_wav, ls["scenes"], scene_durs, ls["title"], long_mp4, total_dur)
