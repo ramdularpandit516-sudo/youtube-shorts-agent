@@ -25,9 +25,14 @@ def get_credentials():
     if os.path.exists(TOKEN):
         creds = Credentials.from_authorized_user_file(TOKEN, SCOPES)
     if not creds or not creds.valid:
+        refreshed = False
         if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
+            try:
+                creds.refresh(Request())
+                refreshed = True
+            except Exception:
+                creds = None  # token revoked/expired -> fresh browser login
+        if not refreshed:
             if not os.path.exists(SECRET):
                 return None
             flow = InstalledAppFlow.from_client_secrets_file(SECRET, SCOPES)
