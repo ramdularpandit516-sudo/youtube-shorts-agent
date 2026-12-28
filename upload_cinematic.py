@@ -111,7 +111,7 @@ def upload_one(yt, job, creds):
                 status, resp = req.next_chunk()
                 if status:
                     pct = int(status.progress() * 100)
-                    if pct // 10 > last_pct // 10:
+                    if pct // 5 > last_pct // 5:
                         print(f"  [{job['key']}] {pct}%", flush=True)
                     last_pct = pct
             break
@@ -143,19 +143,44 @@ def upload_one(yt, job, creds):
     return {"key": job["key"], "title": job["title"], "url": url, "thumb": thumb}
 
 
+def set_thumb(yt, video_id, thumb_path):
+    for attempt in range(1, 6):
+        try:
+            yt.thumbnails().set(
+                videoId=video_id,
+                media_body=MediaFileUpload(thumb_path, mimetype="image/jpeg"),
+            ).execute()
+            print("  THUMBNAIL SET OK:", video_id, os.path.basename(thumb_path), flush=True)
+            return True
+        except Exception as e:
+            print(f"  thumb retry {attempt}: {str(e)[:120]}", flush=True)
+            time.sleep(2)
+    return False
+
+
 def main():
     creds = youtube_client.get_credentials()
     yt = build("youtube", "v3", credentials=creds)
+    only = None
+    for a in sys.argv[1:]:
+        if a.startswith("--only="):
+            only = set(a.split("=", 1)[1].split(","))
+    if a_thumb := [a for a in sys.argv[1:] if a.startswith("--thumb=")]:
+        spec = a_thumb[0].split("=", 1)[1].rsplit(":", 1)
+        set_thumb(yt, spec[0], spec[1])
     results = []
     for job in JOBS:
+        if only and job["key"] not in only:
+            continue
         try:
             r = upload_one(yt, job, creds)
             if r:
                 results.append(r)
         except Exception as e:
             print(f"[{job['key']}] FAILED: {str(e)[:250]}", flush=True)
-    with open(os.path.join(OUT, "cinematic_uploads.json"), "w", encoding="utf-8") as f:
-        json.dump(results, f, ensure_ascii=False, indent=2)
+    if results:
+        with open(os.path.join(OUT, "cinematic_uploads.json"), "w", encoding="utf-8") as f:
+            json.dump(results, f, ensure_ascii=False, indent=2)
     print("\n=== RESULTS ===", flush=True)
     for r in results:
         print(r["key"], r["url"], flush=True)
