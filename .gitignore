@@ -9,3 +9,6 @@ ref_analysis/
 *_music.wav
 
 *.log
+
+*.err
+*.out
